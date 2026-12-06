@@ -2,7 +2,7 @@ version: "3.6"
 services:
   mariadb:
     container_name: mariadb
-    command: ['--max-connections=1000', '--max-allowed-packet=10G']
+    command: ['--max-connections=1000', '--max-allowed-packet=10G', '--innodb_snapshot_isolation=OFF']
     image: mariadb
     ports:
     - 13306:3306
@@ -23,21 +23,51 @@ services:
   judgehost-0:
     container_name: judgedaemon-0
     privileged: true
+    cgroup: host
     image: domjudge/judgehost:latest
     environment:
-      JUDGEDAEMON_PASSWORD: kAbOMTa358VWTUt9J4kfMQLe6n/ETqpB
+      JUDGEDAEMON_PASSWORD: P5oD52Yj13ly2GqhAgyDO39KQro612q8
       CONTAINER_TIMEZONE: Asia/Manila
+      DAEMON_ID: 2  # pins this judgehost's runs to CPU 2 (one physical core each)
     depends_on:
-    - domserver
+      domserver:
+        condition: service_healthy
   judgehost-1:
     container_name: judgedaemon-1
     privileged: true
+    cgroup: host
     image: domjudge/judgehost:latest
     environment:
-      JUDGEDAEMON_PASSWORD: kAbOMTa358VWTUt9J4kfMQLe6n/ETqpB
+      JUDGEDAEMON_PASSWORD: P5oD52Yj13ly2GqhAgyDO39KQro612q8
       CONTAINER_TIMEZONE: Asia/Manila
+      DAEMON_ID: 4  # pins this judgehost's runs to CPU 4 (one physical core each)
     depends_on:
-    - domserver
+      domserver:
+        condition: service_healthy
+  judgehost-2:
+    container_name: judgedaemon-2
+    privileged: true
+    cgroup: host
+    image: domjudge/judgehost:latest
+    environment:
+      JUDGEDAEMON_PASSWORD: P5oD52Yj13ly2GqhAgyDO39KQro612q8
+      CONTAINER_TIMEZONE: Asia/Manila
+      DAEMON_ID: 6  # pins this judgehost's runs to CPU 6 (one physical core each)
+    depends_on:
+      domserver:
+        condition: service_healthy
+  judgehost-3:
+    container_name: judgedaemon-3
+    privileged: true
+    cgroup: host
+    image: domjudge/judgehost:latest
+    environment:
+      JUDGEDAEMON_PASSWORD: P5oD52Yj13ly2GqhAgyDO39KQro612q8
+      CONTAINER_TIMEZONE: Asia/Manila
+      DAEMON_ID: 8  # pins this judgehost's runs to CPU 8 (one physical core each)
+    depends_on:
+      domserver:
+        condition: service_healthy
   nginx:
     image: nginx:stable
     ports:
