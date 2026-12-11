@@ -11,6 +11,9 @@ services:
       MARIADB_DATABASE: domjudge
       MARIADB_USER: domjudge
       MARIADB_PASSWORD: domjudge
+    volumes:
+    # Named volume: survives `docker compose down` (an anonymous one gets orphaned and the DB "disappears").
+    - mariadb-data:/var/lib/mysql
   domserver:
     container_name: domserver
     image: domjudge/domserver:latest
@@ -79,3 +82,5 @@ services:
     - ./certs:/certs
     depends_on:
     - domserver
+volumes:
+  mariadb-data:
